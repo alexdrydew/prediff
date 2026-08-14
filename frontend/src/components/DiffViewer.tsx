@@ -254,9 +254,10 @@ export function DiffViewer(): ReactElement {
       // CodeView reuses the placeholder header while an item lazily loads.
       // Prediff renders stable manifest counts in the metadata slot instead.
       unsafeCSS: "[data-additions-count],[data-deletions-count]{display:none}",
-      // Keep native browser text selection independent from review gestures.
-      // Diffs' gutter utility owns line/range comments, while dragging over
-      // code remains a normal text selection.
+      // Line selection only starts from the number gutter, so dragging over
+      // code remains a native browser text selection. Keep it enabled for the
+      // gutter utility so holding the + button visibly extends a comment range.
+      enableLineSelection: interdiff === null,
       enableGutterUtility: interdiff === null,
       lineHoverHighlight: "both",
       onLineClick: (line: AnyLineClick, context: ItemContext) => {
@@ -280,6 +281,7 @@ export function DiffViewer(): ReactElement {
           Math.min(range.start, range.end),
           Math.max(range.start, range.end),
         );
+        queueMicrotask(() => ref.current?.clearSelectedLines());
       },
     }),
     [interdiff, theme, viewMode, viewportHeight, wrapLines],

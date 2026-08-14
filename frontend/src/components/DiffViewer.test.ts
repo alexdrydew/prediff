@@ -4,11 +4,14 @@ import { readFileSync } from "node:fs";
 const source = readFileSync(new URL("./DiffViewer.tsx", import.meta.url), "utf8");
 
 describe("Diff review pointer gestures", () => {
-  test("keeps native text selection separate from range comments", () => {
+  test("keeps native text selection while enabling gutter-drag ranges", () => {
+    expect(source).toContain("enableLineSelection: interdiff === null");
     expect(source).toContain("enableGutterUtility: interdiff === null");
     expect(source).toContain("onGutterUtilityClick:");
-    expect(source).not.toContain("enableLineSelection:");
     expect(source).not.toContain("onLineSelectionEnd:");
+    expect(source).toContain(
+      "queueMicrotask(() => ref.current?.clearSelectedLines())",
+    );
   });
 
   test("uses Diffs' native GitHub-style context expansion", () => {
